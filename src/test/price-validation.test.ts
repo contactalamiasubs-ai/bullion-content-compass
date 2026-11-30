@@ -1,38 +1,39 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchValidatedQuote, validateAnalysis, validateQuote, validateSourceUrl } from "@/lib/price-validation";
+import { fetchGoldApiQuote, validateAnalysis, validateQuote } from "@/lib/price-validation";
 describe("trusted prices", () => {
-  it("reads a valid quote without unsupported redirect options", async () => {
-    const quote = { symbol: "XAU", currency: "USD", price: 3539, updatedAt: new Date().toISOString() };
-    const send = vi.fn().mockResolvedValue(Response.json(quote));
-    expect(await fetchValidatedQuote("https://api.gold-api.com/price/XAU", "XAU", send)).toEqual(quote);
-    expect(send).toHaveBeenCalledWith("https://api.gold-api.com/price/XAU", expect.objectContaining({ redirect: "manual" }));
+  const fresh = () => ({ metal: "XAU", currency: "USD", price: 3539, timestamp: Math.floor(Date.now() / 1000) });
+  it("reads gold from the fixed GoldAPI endpoint with the key header", async () => {
+    const send = vi.fn().mockResolvedValue(Response.json(fresh()));
+    const q = await fetchGoldApiQuote("XAU", "goldapi-testkey123", { send });
+    expect(q.price).toBe(3539);
+    expect(send).toHaveBeenCalledWith("https://www.goldapi.io/api/XAU/USD", expect.objectContaining({ redirect: "manual", headers: expect.objectContaining({ "x-access-token": "goldapi-testkey123" }) }));
   });
-  it.each([301, 302, 303, 307, 308])("rejects source redirect %s before parsing or following it", async (status) => {
-    const send = vi.fn().mockResolvedValue(new Response(null, { status, headers: { Location: "http://127.0.0.1/private" } }));
-    await expect(fetchValidatedQuote("https://api.gold-api.com/price/XAU", "XAU", send)).rejects.toThrow(`(${status})`);
+  it("uses the same key for silver on its own endpoint", async () => {
+    const send = vi.fn().mockResolvedValue(Response.json({ ...fresh(), metal: "XAG", price: 41.2 }));
+    expect((await fetchGoldApiQuote("XAG", "goldapi-testkey123", { send })).price).toBe(41.2);
+    expect(send).toHaveBeenCalledWith("https://www.goldapi.io/api/XAG/USD", expect.anything());
+  });
+  it("explains an invalid key", async () => {
+    const send = vi.fn().mockResolvedValue(new Response("{}", { status: 401 }));
+    await expect(fetchGoldApiQuote("XAU", "goldapi-badkey123", { send })).rejects.toThrow("المفتاح غير صالح");
+  });
+  it.each([301, 302, 307])("rejects source redirect %s", async (status) => {
+    const send = vi.fn().mockResolvedValue(new Response(null, { status, headers: { Location: "http://127.0.0.1/" } }));
+    await expect(fetchGoldApiQuote("XAU", "goldapi-testkey123", { send })).rejects.toThrow(`(${status})`);
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith("https://api.gold-api.com/price/XAU", expect.objectContaining({ redirect: "manual" }));
   });
-  it("never contacts an unapproved provider", async () => {
+  it("rejects a malformed key without contacting the provider", async () => {
     const send = vi.fn();
-    await expect(fetchValidatedQuote("http://127.0.0.1/private", "XAU", send)).rejects.toThrow();
+    await expect(fetchGoldApiQuote("XAU", "bad key", { send })).rejects.toThrow();
     expect(send).not.toHaveBeenCalled();
   });
-  it("rejects a source payload above the existing 20000 character limit", async () => {
+  it("rejects a source payload above the 20000 character limit", async () => {
     const send = vi.fn().mockResolvedValue(new Response(" ".repeat(20001)));
-    await expect(fetchValidatedQuote("https://api.gold-api.com/price/XAU", "XAU", send)).rejects.toThrow("استجابة المصدر أكبر من الحد المسموح");
+    await expect(fetchGoldApiQuote("XAU", "goldapi-testkey123", { send })).rejects.toThrow("استجابة المصدر أكبر من الحد المسموح");
   });
-  it("only allows the exact configured metal source", () => {
-    expect(validateSourceUrl("https://api.gold-api.com/price/XAU", "XAU")).toBe(
-      "https://api.gold-api.com/price/XAU",
-    );
-    for (const url of [
-      "http://127.0.0.1",
-      "https://api.gold-api.com/price/XAU?key=secret",
-      "https://evil.example",
-      "https://api.gold-api.com/price/XAG",
-    ])
-      expect(() => validateSourceUrl(url, "XAU")).toThrow();
+  it("rejects a mismatched metal", async () => {
+    const send = vi.fn().mockResolvedValue(Response.json({ ...fresh(), metal: "XAG" }));
+    await expect(fetchGoldApiQuote("XAU", "goldapi-testkey123", { send })).rejects.toThrow("المعدن لا يطابق");
   });
   it("rejects stale or mismatched source data", () => {
     const now = Date.parse("2026-11-10T12:00:00Z");

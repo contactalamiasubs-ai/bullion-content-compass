@@ -301,6 +301,33 @@ export type Database = {
         }
         Relationships: []
       }
+      price_api_config: {
+        Row: {
+          api_key: string
+          checked_at: string | null
+          id: number
+          last_error: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          api_key?: string
+          checked_at?: string | null
+          id?: number
+          last_error?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          api_key?: string
+          checked_at?: string | null
+          id?: number
+          last_error?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       price_history: {
         Row: {
           day: string
@@ -1094,6 +1121,17 @@ export type Database = {
           weight_grams: number
         }[]
       }
+      price_api_key: { Args: never; Returns: string }
+      price_api_status: {
+        Args: never
+        Returns: {
+          checked_at: string
+          has_key: boolean
+          last_error: string
+          status: string
+          updated_at: string
+        }[]
+      }
       public_google_login: {
         Args: never
         Returns: {
@@ -1113,10 +1151,15 @@ export type Database = {
         Args: { _product_id: string }
         Returns: undefined
       }
+      record_price_api_check: {
+        Args: { _error: string; _ok: boolean }
+        Returns: undefined
+      }
       save_google_login: {
         Args: { _client_id: string; _client_secret: string; _enabled: boolean }
         Returns: undefined
       }
+      save_price_api_key: { Args: { _api_key: string }; Returns: undefined }
       set_dashboard_access: {
         Args: { _admin: boolean; _permissions: string[]; _user_id: string }
         Returns: undefined

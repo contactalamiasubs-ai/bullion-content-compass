@@ -39,7 +39,7 @@ use the editor.
 - Writes use full-admin or scoped dashboard permission RLS; settings updates also validate changed fields so price access cannot edit unrelated settings. The first signed-up user becomes admin through a trigger.
 - Media bucket is private; content stores `/api/public/media/<path>` links that sign a fresh one-hour URL per request.
 - Catalog PDF uses the generic editor and the catalog_download section; prefetch its signed file into a Blob for click-time mobile downloads.
-- Price refresh requires authenticated price permission; only exact Gold API XAU/XAG HTTPS endpoints are allowed to prevent SSRF, and validated USD-per-ounce quotes must match AI output exactly before publication.
+- Price refresh needs price permission and one GoldAPI key (fixed XAU/XAG endpoints; key locked in price_api_config, tested on both metals before save) to prevent SSRF/key leaks; AI output must match quotes exactly.
 - Price audit records retain source timestamps, payload and model response ID; manual prices are not labeled source-verified.
 - Visitor events use the injected optional track global at visible product exposure and existing interaction handlers; no personal data or calculator holdings are collected.
 - Dashboard entry links use the same-origin `/admin` path in the shared header and footer; the managed authenticated layout remains the login gate so links work across hosting domains without weakening access.

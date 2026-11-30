@@ -288,6 +288,13 @@
       "when": 1795859740260,
       "tag": "0040_auth_pages_texts",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796052189748,
+      "tag": "0041_gold_silver_api_key",
+      "breakpoints": true
     }
   ]
 }
