@@ -6,13 +6,15 @@ import { toast } from "sonner";
 import { SingleEditor } from "@/components/admin/editors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { priceApiStatus, refreshVerifiedPrices, saveGoldSilverApiKey, testGoldSilverApiKey } from "@/lib/prices.functions";
+import { priceApiStatus, priceApiUsage, refreshVerifiedPrices, saveGoldSilverApiKey, savePriceApiLimit, testGoldSilverApiKey } from "@/lib/prices.functions";
 import { verifiedPricesQuery } from "@/lib/data";
+import { priceRefreshQueryKeys } from "@/lib/price-budget";
 
 export function PriceSource() {
   const qc = useQueryClient();
   const refresh = useServerFn(refreshVerifiedPrices);
   const [busy, setBusy] = useState(false);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const { data: updates = [] } = useQuery(verifiedPricesQuery);
   return (
     <div className="space-y-6">
@@ -25,21 +27,23 @@ export function PriceSource() {
         ]}
       />
       <ApiKeyBox />
+      <DailyBudget />
       <Button
         disabled={busy}
         onClick={async () => {
           setBusy(true);
+          setRefreshError(null);
           try {
             await refresh();
-            await Promise.all([
-              qc.invalidateQueries({ queryKey: ["settings"] }),
-              qc.invalidateQueries({ queryKey: ["verified-prices"] }),
-              qc.invalidateQueries({ queryKey: ["admin", "site_settings"] }),
-            ]);
+            await Promise.all(priceRefreshQueryKeys.map(queryKey => qc.invalidateQueries({ queryKey })));
             toast.success("تم توثيق وتحديث أسعار الذهب والفضة");
           } catch (err) {
-            toast.error(err instanceof Error ? err.message : "تعذر تحديث الأسعار");
+            const message = err instanceof Error ? err.message : "تعذر تحديث الأسعار";
+            setRefreshError(message);
+            toast.error(message);
           } finally {
+            void qc.invalidateQueries({ queryKey: ["admin", "price-api-status"] });
+            void qc.invalidateQueries({ queryKey: ["admin", "price-api-usage"] });
             setBusy(false);
           }
         }}
@@ -47,6 +51,8 @@ export function PriceSource() {
         <Coins />
         {busy ? "جارٍ التحليل والتوثيق…" : "جلب الأسعار وتحليلها وتحديثها"}
       </Button>
+      {refreshError && <p role="alert" className="text-sm text-destructive">{refreshError}</p>}
+      <p className="text-xs text-muted-foreground">المصدر يحدّث سعر الأونصة بالدولار فقط. أسعار البيع والشراء بالجنيه وأسعار الجرام للمنتجات تبقى حسب إعداداتك الحالية.</p>
       {updates.map((update) => (
         <div key={update.id} className="space-y-2 border-t border-border py-4">
           <p dir="ltr">
@@ -93,6 +99,7 @@ function ApiKeyBox() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر الاتصال");
     } finally {
+      void qc.invalidateQueries({ queryKey: ["admin", "price-api-usage"] });
       setBusy(null);
     }
   };
@@ -125,4 +132,42 @@ function ApiKeyBox() {
       )}
     </div>
   );
+}
+
+function DailyBudget() {
+  const qc = useQueryClient();
+  const getUsage = useServerFn(priceApiUsage);
+  const saveLimit = useServerFn(savePriceApiLimit);
+  const usage = useQuery({ queryKey: ["admin", "price-api-usage"], queryFn: () => getUsage(), refetchInterval: 60_000 });
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const value = draft ?? (usage.data?.daily_limit?.toString() ?? "");
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const limit = value.trim() === "" ? null : Number(value);
+      if (limit !== null && (!Number.isInteger(limit) || limit < 0 || limit > 1_000_000)) throw new Error("أدخل عددًا صحيحًا من 0 إلى 1000000");
+      await saveLimit({ data: { limit } });
+      await qc.invalidateQueries({ queryKey: ["admin", "price-api-usage"] });
+      setDraft(null);
+      toast.success("تم حفظ الحد اليومي");
+    } catch (err) { setError(err instanceof Error ? err.message : "تعذر الحفظ"); }
+    finally { setBusy(false); }
+  };
+  return <section className="space-y-3 border-t border-border py-4">
+    <label htmlFor="price-daily-limit" className="block text-sm font-medium">الحد اليومي لطلبات GoldAPI</label>
+    <div className="flex flex-wrap gap-2">
+      <Input id="price-daily-limit" type="number" min={0} max={1_000_000} step={1} dir="ltr" className="max-w-64" value={value} placeholder="بلا حد" disabled={usage.isPending || busy || !!usage.error} onChange={e => setDraft(e.target.value)} />
+      <Button disabled={usage.isPending || busy || !!usage.error} onClick={save}>{busy ? "جارٍ الحفظ…" : "حفظ الحد اليومي"}</Button>
+    </div>
+    <p className="text-xs text-muted-foreground">كل اختبار أو تحديث = طلبان. الطلبات الفاشلة تُحسب أيضًا. 0 يوقف الطلبات، وترك الخانة فارغة يلغي الحد المحلي. حدود باقة GoldAPI تظل سارية.</p>
+    {usage.data && <>
+      <p className="text-sm">المستخدم اليوم: <strong>{usage.data.used}</strong> · المتبقي: <strong>{usage.data.remaining ?? "بلا حد"}</strong></p>
+      <p className="text-xs text-muted-foreground">بداية اليوم التالي: {new Date(usage.data.resets_at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })} (القاهرة)</p>
+      {usage.data.remaining !== null && usage.data.remaining < 2 && <p className="text-sm text-destructive">لا يتبقى طلبان لجلب الذهب والفضة.</p>}
+    </>}
+    {(error || usage.error) && <p role="alert" className="text-sm text-destructive">{error ?? (usage.error instanceof Error ? usage.error.message : "تعذر تحميل استهلاك الطلبات")}</p>}
+  </section>;
 }

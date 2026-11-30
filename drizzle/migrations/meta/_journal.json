@@ -295,6 +295,20 @@
       "when": 1796052189748,
       "tag": "0041_gold_silver_api_key",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796053598410,
+      "tag": "0042_price_api_daily_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796053670705,
+      "tag": "0043_price_limit_optional_reset",
+      "breakpoints": true
     }
   ]
 }

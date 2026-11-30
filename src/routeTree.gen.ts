@@ -44,6 +44,7 @@ import { Route as AuthenticatedAdminSeoRouteImport } from './routes/_authenticat
 import { Route as ApiPublicCustomerDataRouteImport } from './routes/api/public/customer-data'
 import { Route as ApiPublicDashboardUsersRouteImport } from './routes/api/public/dashboard-users'
 import { Route as ApiPublicGoogleLoginRouteImport } from './routes/api/public/google-login'
+import { Route as ApiPublicPricesRouteImport } from './routes/api/public/prices'
 import { Route as ApiPublicSeoGoogleRouteImport } from './routes/api/public/seo-google'
 import { Route as ApiPublicSeoRefreshRouteImport } from './routes/api/public/seo-refresh'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media/$'
@@ -224,6 +225,11 @@ const ApiPublicGoogleLoginRoute = ApiPublicGoogleLoginRouteImport.update({
   path: '/api/public/google-login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPricesRoute = ApiPublicPricesRouteImport.update({
+  id: '/api/public/prices',
+  path: '/api/public/prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSeoGoogleRoute = ApiPublicSeoGoogleRouteImport.update({
   id: '/api/public/seo-google',
   path: '/api/public/seo-google',
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/api/public/customer-data': typeof ApiPublicCustomerDataRoute
   '/api/public/dashboard-users': typeof ApiPublicDashboardUsersRoute
   '/api/public/google-login': typeof ApiPublicGoogleLoginRoute
+  '/api/public/prices': typeof ApiPublicPricesRoute
   '/api/public/seo-google': typeof ApiPublicSeoGoogleRoute
   '/api/public/seo-refresh': typeof ApiPublicSeoRefreshRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByTo {
   '/api/public/customer-data': typeof ApiPublicCustomerDataRoute
   '/api/public/dashboard-users': typeof ApiPublicDashboardUsersRoute
   '/api/public/google-login': typeof ApiPublicGoogleLoginRoute
+  '/api/public/prices': typeof ApiPublicPricesRoute
   '/api/public/seo-google': typeof ApiPublicSeoGoogleRoute
   '/api/public/seo-refresh': typeof ApiPublicSeoRefreshRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/api/public/customer-data': typeof ApiPublicCustomerDataRoute
   '/api/public/dashboard-users': typeof ApiPublicDashboardUsersRoute
   '/api/public/google-login': typeof ApiPublicGoogleLoginRoute
+  '/api/public/prices': typeof ApiPublicPricesRoute
   '/api/public/seo-google': typeof ApiPublicSeoGoogleRoute
   '/api/public/seo-refresh': typeof ApiPublicSeoRefreshRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -396,6 +405,7 @@ export interface FileRouteTypes {
     | '/api/public/customer-data'
     | '/api/public/dashboard-users'
     | '/api/public/google-login'
+    | '/api/public/prices'
     | '/api/public/seo-google'
     | '/api/public/seo-refresh'
     | '/api/public/media/$'
@@ -435,6 +445,7 @@ export interface FileRouteTypes {
     | '/api/public/customer-data'
     | '/api/public/dashboard-users'
     | '/api/public/google-login'
+    | '/api/public/prices'
     | '/api/public/seo-google'
     | '/api/public/seo-refresh'
     | '/api/public/media/$'
@@ -475,6 +486,7 @@ export interface FileRouteTypes {
     | '/api/public/customer-data'
     | '/api/public/dashboard-users'
     | '/api/public/google-login'
+    | '/api/public/prices'
     | '/api/public/seo-google'
     | '/api/public/seo-refresh'
     | '/api/public/media/$'
@@ -512,6 +524,7 @@ export interface RootRouteChildren {
   ApiPublicCustomerDataRoute: typeof ApiPublicCustomerDataRoute
   ApiPublicDashboardUsersRoute: typeof ApiPublicDashboardUsersRoute
   ApiPublicGoogleLoginRoute: typeof ApiPublicGoogleLoginRoute
+  ApiPublicPricesRoute: typeof ApiPublicPricesRoute
   ApiPublicSeoGoogleRoute: typeof ApiPublicSeoGoogleRoute
   ApiPublicSeoRefreshRoute: typeof ApiPublicSeoRefreshRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
@@ -764,6 +777,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGoogleLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/prices': {
+      id: '/api/public/prices'
+      path: '/api/public/prices'
+      fullPath: '/api/public/prices'
+      preLoaderRoute: typeof ApiPublicPricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/seo-google': {
       id: '/api/public/seo-google'
       path: '/api/public/seo-google'
@@ -837,6 +857,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCustomerDataRoute: ApiPublicCustomerDataRoute,
   ApiPublicDashboardUsersRoute: ApiPublicDashboardUsersRoute,
   ApiPublicGoogleLoginRoute: ApiPublicGoogleLoginRoute,
+  ApiPublicPricesRoute: ApiPublicPricesRoute,
   ApiPublicSeoGoogleRoute: ApiPublicSeoGoogleRoute,
   ApiPublicSeoRefreshRoute: ApiPublicSeoRefreshRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,

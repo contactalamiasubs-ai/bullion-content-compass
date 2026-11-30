@@ -1,4 +1,6 @@
 # Gold Center updates
+- [ ] Diagnose Hostinger price refresh, preserve existing pricing calculations, verify saved source prices read back publicly.
+- [ ] Add approved configurable daily GoldAPI request budget with atomic enforcement; include tests and updates in the count.
 - [x] Audit all 74 sitemap URLs (normal/Googlebot requests) and match all 73 excluded URLs in the supplied Excel; inspect Google homepage/product/article samples through the user's selected domain property. Live HTML was empty on 32 detail URLs; preview now contains every page body.
 - [x] Repair SEO discovery/robots/default catalog redirects/self-canonicals, keep empty taxonomy noindex and out of the sitemap, use crawlable pagination/category links, and reinforce detail SSR/Product schema without touching design, prices or database functions. 203 full-suite tests plus the updated 24-test SEO file and Robots test passed; 34 images and no-JavaScript detail views verified.
 - [x] Deliver Arabic readiness report and 74-URL Excel with 60 technically eligible URLs, 14 intentionally excluded empty-taxonomy variants and explicit content/deployment/Google evidence limitations; no indexing claims.

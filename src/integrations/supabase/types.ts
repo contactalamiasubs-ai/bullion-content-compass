@@ -305,26 +305,35 @@ export type Database = {
         Row: {
           api_key: string
           checked_at: string | null
+          daily_request_limit: number | null
           id: number
           last_error: string | null
+          requests_used: number
           status: string
           updated_at: string
+          usage_day: string | null
         }
         Insert: {
           api_key?: string
           checked_at?: string | null
+          daily_request_limit?: number | null
           id?: number
           last_error?: string | null
+          requests_used?: number
           status?: string
           updated_at?: string
+          usage_day?: string | null
         }
         Update: {
           api_key?: string
           checked_at?: string | null
+          daily_request_limit?: number | null
           id?: number
           last_error?: string | null
+          requests_used?: number
           status?: string
           updated_at?: string
+          usage_day?: string | null
         }
         Relationships: []
       }
@@ -1132,6 +1141,15 @@ export type Database = {
           updated_at: string
         }[]
       }
+      price_api_usage: {
+        Args: never
+        Returns: {
+          daily_limit: number
+          remaining: number
+          resets_at: string
+          used: number
+        }[]
+      }
       public_google_login: {
         Args: never
         Returns: {
@@ -1155,11 +1173,16 @@ export type Database = {
         Args: { _error: string; _ok: boolean }
         Returns: undefined
       }
+      reserve_price_api_requests: {
+        Args: { _count: number }
+        Returns: undefined
+      }
       save_google_login: {
         Args: { _client_id: string; _client_secret: string; _enabled: boolean }
         Returns: undefined
       }
       save_price_api_key: { Args: { _api_key: string }; Returns: undefined }
+      save_price_api_limit: { Args: { _limit?: number }; Returns: undefined }
       set_dashboard_access: {
         Args: { _admin: boolean; _permissions: string[]; _user_id: string }
         Returns: undefined
