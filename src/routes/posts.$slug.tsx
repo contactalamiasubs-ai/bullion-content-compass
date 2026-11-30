@@ -9,6 +9,7 @@ import { postQuery } from "@/lib/data";
 import { fallbackImages } from "@/components/site";
 
 export const Route = createFileRoute("/posts/$slug")({
+  ssr: true,
   staticData: { sitemap: true },
   loaderDeps: ({ search }) => ({ lang: search.lang }),
   loader: async ({ params, context, deps }) => { const result = await loadPublicPage(context.queryClient, `/posts/${params.slug}`, deps.lang); if (!result.seo.exists) throw notFound(); return result; },
@@ -38,6 +39,9 @@ function Post() {
         alt={imageAlt(loaded.bundle, p.image_url, pick(p, "image_alt", lang) || pick(p, "title", lang), lang)}
         width={1200}
         height={675}
+        loading="eager"
+        fetchPriority="high"
+        sizes="(max-width: 767px) calc(100vw - 32px), 736px"
         className="mb-8 aspect-video w-full rounded-xl object-cover"
       />
       <p className="mb-2 text-sm text-muted-foreground">

@@ -68,7 +68,6 @@ export function ProductCatalog({ limit }: { limit?: number }) {
   const destination = limit ? "/" : "/products";
   const setGroup = (group: string) => void navigate({ to: destination, search: previous => ({ ...previous, group, category: "", page: 1 }), resetScroll: false });
   const setCategory = (category: string) => void navigate({ to: destination, search: previous => ({ ...previous, category, page: 1 }), resetScroll: false });
-  const setPage = (page: number) => void navigate({ to: destination, search: previous => ({ ...previous, page }), resetScroll: false });
   const groupId = groups.data?.some((group) => group.id === selectedGroup) ? selectedGroup : "";
   const categoryId = categories.data?.some(
     (category) => category.id === selectedCategory && category.group_id === groupId,
@@ -182,12 +181,12 @@ export function ProductCatalog({ limit }: { limit?: number }) {
         )}
         {!limit && pagination.totalPages > 1 && (
           <nav className="mt-8 flex items-center justify-center gap-3" aria-label={t("products")}>
-            <Button variant="outline" size="icon" disabled={pagination.page === 1} onClick={() => setPage(pagination.page - 1)} aria-label={lang === "ar" ? "الصفحة السابقة" : "Previous page"}>
-              <ChevronRight className="ltr:rotate-180" />
+            <Button variant="outline" size="icon" disabled={pagination.page === 1} asChild={pagination.page > 1} aria-label={lang === "ar" ? "الصفحة السابقة" : "Previous page"}>
+              {pagination.page > 1 ? <Link to="/products" search={previous => ({ ...previous, page: pagination.page - 1 })} resetScroll={false} aria-label={lang === "ar" ? "الصفحة السابقة" : "Previous page"}><ChevronRight className="ltr:rotate-180" /></Link> : <ChevronRight className="ltr:rotate-180" />}
             </Button>
             <span className="min-w-16 text-center tabular-nums" aria-live="polite">{pagination.page} / {pagination.totalPages}</span>
-            <Button variant="outline" size="icon" disabled={pagination.page === pagination.totalPages} onClick={() => setPage(pagination.page + 1)} aria-label={lang === "ar" ? "الصفحة التالية" : "Next page"}>
-              <ChevronLeft className="ltr:rotate-180" />
+            <Button variant="outline" size="icon" disabled={pagination.page === pagination.totalPages} asChild={pagination.page < pagination.totalPages} aria-label={lang === "ar" ? "الصفحة التالية" : "Next page"}>
+              {pagination.page < pagination.totalPages ? <Link to="/products" search={previous => ({ ...previous, page: pagination.page + 1 })} resetScroll={false} aria-label={lang === "ar" ? "الصفحة التالية" : "Next page"}><ChevronLeft className="ltr:rotate-180" /></Link> : <ChevronLeft className="ltr:rotate-180" />}
             </Button>
           </nav>
         )}

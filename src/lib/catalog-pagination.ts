@@ -1,9 +1,12 @@
 export const catalogPageSize = 8;
 export function catalogSearch(search: Record<string, unknown>): { group?: string; category?: string; page?: number } {
+  const group = typeof search["group"] === "string" ? search["group"] : "";
+  const category = typeof search["category"] === "string" ? search["category"] : "";
+  const page = Math.max(1, Math.floor(Number(search["page"])) || 1);
   return {
-    group: typeof search["group"] === "string" ? search["group"] : "",
-    category: typeof search["category"] === "string" ? search["category"] : "",
-    page: Math.max(1, Math.floor(Number(search["page"])) || 1),
+    ...(group ? { group } : {}),
+    ...(category ? { category } : {}),
+    ...(page > 1 ? { page } : {}),
   };
 }
 export function catalogPage<T>(rows: T[], requestedPage: number, pageSize = catalogPageSize) {

@@ -66,7 +66,7 @@ function ProductPage() {
   const msg = lang === "ar"
     ? `مرحبًا، أريد ${available ? "طلب" : reservation ? "حجز" : "الاستفسار عن"}: ${name}`
     : `Hello, I'd like to ${available ? "order" : reservation ? "reserve" : "inquire about"}: ${name}`;
-  const related = all.filter((x) => x.active && x.id !== p.id).slice(0, 4);
+  const related = all.filter((x) => x.active && x.id !== p.id).sort((a, b) => Number(b.category_id === p.category_id) - Number(a.category_id === p.category_id)).slice(0, 4);
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
       <Link
@@ -90,7 +90,7 @@ function ProductPage() {
           <div><ProductAvailability value={p.availability} /></div>
           {category && (
             <p className="mb-3 text-sm text-muted-foreground">
-              {pick(group, "name", lang)} / {pick(category, "name", lang)}
+              {group && <Link to="/groups/$id" params={{ id: group.id }} search={{ lang }} className="hover:text-gold">{pick(group, "name", lang)}</Link>} / <Link to="/categories/$id" params={{ id: category.id }} search={{ lang }} className="hover:text-gold">{pick(category, "name", lang)}</Link>
             </p>
           )}
           <div className="mb-4 flex items-start justify-between gap-4">
