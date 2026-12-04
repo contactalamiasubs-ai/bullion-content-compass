@@ -539,9 +539,7 @@ export function PriceTicker() {
           <>
             <p>
               {t("lastUpdate")}:{" "}
-              {new Date(audit.verified_at).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", {
-                timeZone: "Africa/Cairo",
-              })}
+              {cairoTime(audit.verified_at)}
             </p>
             <a
               className="text-gold underline"
@@ -574,6 +572,15 @@ export function PriceTicker() {
   );
 }
 
+// Same output on server and browser (locale data differs between them, breaking hydration).
+function cairoTime(iso: string) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date(iso)).map((p) => [p.type, p.value]),
+  );
+  return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
+}
+
 export function PriceTable() {
   const { t, lang } = useLang();
   const { data: rows = [] } = useQuery(pricesQuery);
@@ -602,9 +609,7 @@ export function PriceTable() {
       {last && (
         <p className="border-t border-border px-5 py-2 text-xs text-muted-foreground">
           {t("lastUpdate")}:{" "}
-          {new Date(last).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", {
-            timeZone: "Africa/Cairo",
-          })}
+          {cairoTime(last)}
         </p>
       )}
       <div className="border-t border-border p-3">
