@@ -23,6 +23,7 @@ export type Database = {
           name: string
           serial: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_number?: string | null
@@ -54,6 +55,7 @@ export type Database = {
           specifications_en: string
           weight_grams: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -89,6 +91,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -116,6 +119,7 @@ export type Database = {
           quantity: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event: string
@@ -151,19 +155,20 @@ export type Database = {
       }
       customer_shopping: {
         Row: {
-          cart: Json
+          cart: NonNullable<Json>
           favorites: string[]
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          cart?: Json
+          cart?: NonNullable<Json>
           favorites?: string[]
           updated_at?: string
           user_id: string
         }
         Update: {
-          cart?: Json
+          cart?: NonNullable<Json>
           favorites?: string[]
           updated_at?: string
           user_id?: string
@@ -183,6 +188,7 @@ export type Database = {
           permissions: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           permissions?: string[]
           user_id: string
@@ -201,6 +207,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string
           client_secret?: string
@@ -227,6 +234,7 @@ export type Database = {
           sort: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buy?: number
           id?: string
@@ -265,6 +273,7 @@ export type Database = {
           title_ar: string
           title_en: string
         }
+        ComputedFields: never
         Insert: {
           body_ar?: string | null
           body_en?: string | null
@@ -313,6 +322,7 @@ export type Database = {
           updated_at: string
           usage_day: string | null
         }
+        ComputedFields: never
         Insert: {
           api_key?: string
           checked_at?: string | null
@@ -344,6 +354,7 @@ export type Database = {
           id: string
           usd: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           egp: number
@@ -370,11 +381,12 @@ export type Database = {
           silver_source_at: string
           silver_source_url: string
           silver_usd: number
-          source_payload: Json
+          source_payload: NonNullable<Json>
           summary_ar: string
           summary_en: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           created_by: string
           gold_source_at: string
@@ -386,7 +398,7 @@ export type Database = {
           silver_source_at: string
           silver_source_url: string
           silver_usd: number
-          source_payload: Json
+          source_payload: NonNullable<Json>
           summary_ar: string
           summary_en: string
           verified_at?: string
@@ -402,7 +414,7 @@ export type Database = {
           silver_source_at?: string
           silver_source_url?: string
           silver_usd?: number
-          source_payload?: Json
+          source_payload?: NonNullable<Json>
           summary_ar?: string
           summary_en?: string
           verified_at?: string
@@ -417,6 +429,7 @@ export type Database = {
           name_en: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           id?: string
@@ -448,6 +461,7 @@ export type Database = {
           name_en: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name_ar: string
@@ -482,6 +496,7 @@ export type Database = {
           sort: number
           weight_grams: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           availability?: string
@@ -538,6 +553,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -563,6 +579,7 @@ export type Database = {
           title_ar: string | null
           title_en: string | null
         }
+        ComputedFields: never
         Insert: {
           body_ar?: string | null
           body_en?: string | null
@@ -585,19 +602,20 @@ export type Database = {
         Row: {
           checked_at: string
           path: string
-          report: Json
+          report: NonNullable<Json>
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           path: string
-          report?: Json
+          report?: NonNullable<Json>
           score?: number | null
         }
         Update: {
           checked_at?: string
           path?: string
-          report?: Json
+          report?: NonNullable<Json>
           score?: number | null
         }
         Relationships: []
@@ -609,6 +627,7 @@ export type Database = {
           id: number
           measurement_id: string
         }
+        ComputedFields: never
         Insert: {
           bing_verification?: string
           google_verification?: string
@@ -632,6 +651,7 @@ export type Database = {
           optimized_url: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           alt_ar?: string
           alt_en?: string
@@ -658,6 +678,7 @@ export type Database = {
           keyword_en: string
           page_path: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           id?: string
@@ -710,6 +731,7 @@ export type Database = {
           updated_at: string
           url_slug: string
         }
+        ComputedFields: never
         Insert: {
           canonical_url?: string
           description_ar?: string
@@ -773,6 +795,7 @@ export type Database = {
           source_path: string
           target_path: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -795,6 +818,7 @@ export type Database = {
           selected_property: string
           snapshot: Json | null
         }
+        ComputedFields: never
         Insert: {
           error?: string
           provider: string
@@ -820,6 +844,7 @@ export type Database = {
           sitemap_status: Json | null
           submitted_at: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           id?: number
@@ -848,6 +873,7 @@ export type Database = {
           title_ar: string
           title_en: string
         }
+        ComputedFields: never
         Insert: {
           body_ar?: string | null
           body_en?: string | null
@@ -912,6 +938,7 @@ export type Database = {
           years_experience: number
           youtube: string | null
         }
+        ComputedFields: never
         Insert: {
           address_ar?: string | null
           address_en?: string | null
@@ -1015,6 +1042,7 @@ export type Database = {
           title_ar: string
           title_en: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           body_ar?: string | null
@@ -1051,6 +1079,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1082,7 +1111,7 @@ export type Database = {
         Returns: Json
       }
       google_login_status: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           client_id: string
           enabled: boolean
@@ -1104,7 +1133,7 @@ export type Database = {
       is_public_seo_image: { Args: { _url: string }; Returns: boolean }
       is_published_media: { Args: { _url: string }; Returns: boolean }
       latest_verified_price: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           gold_source_at: string
           gold_source_url: string
@@ -1130,9 +1159,9 @@ export type Database = {
           weight_grams: number
         }[]
       }
-      price_api_key: { Args: never; Returns: string }
+      price_api_key: { Args: Record<PropertyKey, never>; Returns: string }
       price_api_status: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           checked_at: string
           has_key: boolean
@@ -1142,7 +1171,7 @@ export type Database = {
         }[]
       }
       price_api_usage: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           daily_limit: number
           remaining: number
@@ -1151,14 +1180,14 @@ export type Database = {
         }[]
       }
       public_google_login: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           client_id: string
           enabled: boolean
         }[]
       }
       public_seo_tags: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bing_verification: string
           google_verification: string

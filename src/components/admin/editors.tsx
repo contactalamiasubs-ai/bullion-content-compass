@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { WhatsappField, WhatsappNumberInput } from "@/components/admin/whatsapp-field";
 import { validateWhatsappField } from "@/lib/whatsapp";
+import { changedFields } from "@/lib/changed-fields";
 import { availabilityStates } from "@/lib/product-availability";
 import { bullionRowSchema } from "@/lib/bullion-serials";
 import { validateCatalogPdf } from "@/lib/catalog";
@@ -430,9 +431,15 @@ export function SingleEditor({
       if (table.startsWith("seo_")) for (const field of fields) if (field.type === "image" && patch[field.name] == null) patch[field.name] = "";
       for (const { field, result } of whatsappChecks)
         patch[field.name] = result.number === "" && field.optional ? null : result.number;
+      // Only edited fields are written, so an open form cannot overwrite prices updated from the source meanwhile.
+      const changes = changedFields(patch, data ?? {});
+      if (!Object.keys(changes).length) {
+        toast.success("تم الحفظ");
+        return;
+      }
       const { data: saved, error } = await supabase
         .from(table)
-        .update(patch as never)
+        .update(changes as never)
         .eq(pk as never, id as never)
         .select();
       if (error) {

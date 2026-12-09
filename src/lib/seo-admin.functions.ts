@@ -49,7 +49,7 @@ export const runSeoAudit = createServerFn({ method: "POST" }).middleware([requir
   }));
   const report = auditObservation({ status: response.status, title, description, canonical, expectedCanonical: expected.canonical, schemaCount, invalidSchemas, h1Count: main.querySelectorAll("h1").length, missingAlts: images.filter(i => !i.hasAttribute("alt") || (!i.getAttribute("alt") && !i.closest('[aria-hidden="true"]') && !i.classList.contains("serial-bg-image"))).length, wordCount: (main.textContent ?? "").trim().split(/\s+/).filter(Boolean).length, brokenLinks, failedLinks, pageType: data.path, imageCount: images.length });
   const checked_at = new Date().toISOString();
-  const saved = await context.supabase.from("seo_audits").upsert({ path: data.path, score: report.score, report: report as unknown as Json, checked_at });
+  const saved = await context.supabase.from("seo_audits").upsert({ path: data.path, score: report.score, report: report as unknown as NonNullable<Json>, checked_at });
   if (saved.error) throw new Error(saved.error.message);
   return { ...report, checked_at, path: data.path };
 });

@@ -309,6 +309,13 @@
       "when": 1796053670705,
       "tag": "0043_price_limit_optional_reset",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796815670292,
+      "tag": "0044_fix_apply_verified_prices",
+      "breakpoints": true
     }
   ]
 }
