@@ -536,30 +536,10 @@ export function PriceTicker() {
       ))}
       <div className="col-span-2 text-center text-xs text-muted-foreground">
         {verified ? (
-          <>
-            <p>
-              {t("lastUpdate")}:{" "}
-              {cairoTime(audit.verified_at)}
-            </p>
-            <a
-              className="text-gold underline"
-              href={audit.gold_source_url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Gold API · XAU
-            </a>
-            {" · "}
-            <a
-              className="text-gold underline"
-              href={audit.silver_source_url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              XAG
-            </a>
-            <p className="mx-auto mt-1 max-w-2xl">{pick(audit, "summary", lang)}</p>
-          </>
+          <p>
+            {t("lastUpdate")}:{" "}
+            {cairoTime(audit.verified_at)}
+          </p>
         ) : (
           <p>
             {lang === "ar"
