@@ -89,15 +89,7 @@ function Index() {
           </Link>
         </div>
       </section>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "GOLD CENTERS",
-  "alternateName": "جولد سنترز",
-  "url": "https://goldcenterstr.com/"
-}
-</script>
+
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionTitle title={t("services")} />
         <div className="grid gap-6 md:grid-cols-3">
