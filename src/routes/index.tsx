@@ -28,9 +28,26 @@ export const Route = createFileRoute("/")({
   loader: ({ context, deps }) => loadPublicPage(context.queryClient, "/", deps.lang),
   head: ({ loaderData }) => {
     const head = seoHead(loaderData?.seo);
-    const image = loaderData?.bundle.slides.find(slide => slide.active)?.image_url;
+    const image = loaderData?.bundle.slides.find((slide) => slide.active)?.image_url;
     const responsive = responsiveImage(image ?? undefined);
-    return { ...head, links: [...head.links, ...(image ? [{ rel: "preload", as: "image", href: responsive.src || image, imageSrcSet: responsive.srcSet, imageSizes: "(max-width: 767px) 180vw, 100vw", fetchPriority: "high" as const }] : [])] };
+    return {
+      ...head,
+      links: [
+        ...head.links,
+        ...(image
+          ? [
+              {
+                rel: "preload",
+                as: "image",
+                href: responsive.src || image,
+                imageSrcSet: responsive.srcSet,
+                imageSizes: "(max-width: 767px) 180vw, 100vw",
+                fetchPriority: "high" as const,
+              },
+            ]
+          : []),
+      ],
+    };
   },
   component: Index,
 });
@@ -92,7 +109,7 @@ function Index() {
           ))}
         </div>
       </section>
-
+      <meta name="guinrank-verification" content="guin-fe1027fcba" />
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2">
         <SeoImage
           src={sec?.["about"]?.image_url || fallbackImages[0]}
@@ -103,14 +120,10 @@ function Index() {
           className="aspect-[4/3] w-full rounded-xl border border-border object-cover object-center md:aspect-auto md:h-auto"
         />
         <div>
-          <p className="font-display text-7xl font-bold text-gold-gradient">
-            {s?.years_experience ?? 90}+
-          </p>
+          <p className="font-display text-7xl font-bold text-gold-gradient">{s?.years_experience ?? 90}+</p>
           <p className="mb-4 text-xl text-muted-foreground">{t("years")}</p>
           <h2 className="mb-4 text-3xl">{pick(sec?.["about"], "title", lang)}</h2>
-          <p className="mb-6 leading-relaxed text-muted-foreground">
-            {pick(sec?.["about"], "body", lang)}
-          </p>
+          <p className="mb-6 leading-relaxed text-muted-foreground">{pick(sec?.["about"], "body", lang)}</p>
           <Link to="/about" className="text-gold hover:underline">
             {t("readMore")}
           </Link>
@@ -121,16 +134,23 @@ function Index() {
         <div>
           <h2 className="mb-6 text-3xl text-gold-gradient">{t("infoHub")}</h2>
           <div className="grid grid-cols-2 gap-4">
-            {hub.map((h) => (
-              "catalog" in h ? <CatalogDownload key={h.l} className="h-auto flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center hover:border-gold [&_svg]:h-8 [&_svg]:w-8 [&_svg]:text-gold" /> : <Link
-                key={h.l}
-                to={h.to}
-                className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center hover:border-gold"
-              >
-                <h.i className="h-8 w-8 text-gold" />
-                <span>{h.l}</span>
-              </Link>
-            ))}
+            {hub.map((h) =>
+              "catalog" in h ? (
+                <CatalogDownload
+                  key={h.l}
+                  className="h-auto flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center hover:border-gold [&_svg]:h-8 [&_svg]:w-8 [&_svg]:text-gold"
+                />
+              ) : (
+                <Link
+                  key={h.l}
+                  to={h.to}
+                  className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center hover:border-gold"
+                >
+                  <h.i className="h-8 w-8 text-gold" />
+                  <span>{h.l}</span>
+                </Link>
+              ),
+            )}
           </div>
         </div>
         <ZakatCalculator />
