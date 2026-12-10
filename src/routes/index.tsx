@@ -30,8 +30,29 @@ export const Route = createFileRoute("/")({
     const head = seoHead(loaderData?.seo);
     const image = loaderData?.bundle.slides.find((slide) => slide.active)?.image_url;
     const responsive = responsiveImage(image ?? undefined);
+
     return {
       ...head,
+
+      meta: [
+        ...(head.meta ?? []),
+
+        {
+          property: "og:site_name",
+          content: "GOLD CENTERS",
+        },
+
+        {
+          "script:ld+json": {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "GOLD CENTERS",
+            alternateName: "جولد سنترز",
+            url: "https://goldcenterstr.com/",
+          },
+        },
+      ],
+
       links: [
         ...head.links,
         ...(image
