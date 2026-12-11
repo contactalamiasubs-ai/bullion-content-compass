@@ -42,15 +42,6 @@ export const Route = createFileRoute("/")({
           content: "GOLD CENTERS",
         },
 
-        {
-          "script:ld+json": {
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "GOLD CENTERS",
-            alternateName: "جولد سنترز",
-            url: "https://goldcenterstr.com/",
-          },
-        },
       ],
 
       links: [
