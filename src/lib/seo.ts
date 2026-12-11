@@ -16,6 +16,7 @@ export type SiteBundle = {
 };
 export const staticSeoPages: Record<string, { ar: string; en: string; desc_ar: string; desc_en: string }> = {
   "/": { ar: "أسعار الذهب وسبائك الذهب والفضة", en: "Gold prices, gold and silver bullion", desc_ar: "أسعار الذهب والفضة ومنتجات السبائك وخدمات جولد سنتر للأفراد وتجار الجملة والتكرير.", desc_en: "Gold and silver prices, bullion products and Gold Center services for customers, wholesale traders and refining." },
+  "/privacy-policy": { ar: "سياسة الخصوصية", en: "Privacy Policy", desc_ar: "تعرف على البيانات التي يجمعها موقع جولد سنتر وكيف نستخدمها ومن يستقبلها وخيارات التحكم فيها.", desc_en: "Learn what data Gold Center collects, how we use it, who receives it and the choices available to you." },
   "/products": { ar: "منتجاتنا — سبائك الذهب والفضة", en: "Gold and silver bullion products", desc_ar: "تصفح منتجات جولد سنتر من سبائك الذهب والفضة وتحقق من أسعارها وتوفرها.", desc_en: "Browse Gold Center gold and silver bullion products, current prices and availability." },
   "/services": { ar: "خدمات الذهب والجملة والتكرير", en: "Gold, wholesale and refining services", desc_ar: "تعرف على خدمات جولد سنتر في الذهب والفضة والبيع بالجملة وتكرير الذهب.", desc_en: "Explore Gold Center gold, silver, wholesale and gold refining services." },
   "/about": { ar: "من نحن", en: "About us", desc_ar: "تعرف على جولد سنتر وتاريخه ورؤيته وخدماته في الذهب والفضة.", desc_en: "Learn about Gold Center, its history, vision and gold and silver services." },

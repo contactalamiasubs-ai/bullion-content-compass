@@ -29,6 +29,7 @@ import {
   Info,
   UserRound,
   ScanLine,
+  ShieldCheck,
 } from "lucide-react";
 import { useShopping, useShoppingText } from "@/components/shopping-provider";
 import { FavoriteButton, AddToCartButton } from "@/components/product-shopping-actions";
@@ -286,6 +287,7 @@ export function Footer() {
             { to: "/blog", label: t("blog"), icon: BookOpen },
             { to: "/news", label: t("news"), icon: Newspaper },
             { to: "/contact", label: t("contact"), icon: MessageCircle },
+            { to: "/privacy-policy", label: pick(sections?.["privacy_policy"], "title", lang) || (lang === "ar" ? "سياسة الخصوصية" : "Privacy Policy"), icon: ShieldCheck },
           ] as const).map((item) => (
             <Button key={item.to} asChild variant="ghost" className="h-auto min-h-12 min-w-0 justify-start gap-2 rounded-md px-1.5 py-2 text-muted-foreground hover:text-gold">
               <Link to={item.to}>

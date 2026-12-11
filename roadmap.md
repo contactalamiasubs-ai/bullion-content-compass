@@ -1,4 +1,5 @@
 # Gold Center updates
+- [x] Finish the bilingual privacy policy page, footer icon/link, sitemap inclusion, dashboard editability and mobile/desktop verification; preserve existing design and site behavior. Public Arabic/English pages, footer navigation, SSR HTML/canonical/sitemap and 27 SEO tests passed; no browser errors or mobile overflow.
 - [ ] Diagnose Hostinger price refresh, preserve existing pricing calculations, verify saved source prices read back publicly.
 - [ ] Add approved configurable daily GoldAPI request budget with atomic enforcement; include tests and updates in the count.
 - [x] Audit all 74 sitemap URLs (normal/Googlebot requests) and match all 73 excluded URLs in the supplied Excel; inspect Google homepage/product/article samples through the user's selected domain property. Live HTML was empty on 32 detail URLs; preview now contains every page body.
