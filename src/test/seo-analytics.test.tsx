@@ -8,7 +8,21 @@ vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: { config: { m
 vi.mock("@tanstack/react-router", () => ({ useLocation: () => ({ pathname: state.pathname }) }));
 vi.mock("@/lib/seo-public.functions", () => ({ seoBundleQuery: {} }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-afterEach(() => { vi.unstubAllEnvs(); document.getElementById("goldcenter-ga4")?.remove(); });
+afterEach(() => { vi.unstubAllEnvs(); document.getElementById("goldcenter-ga4")?.remove(); document.getElementById("goldcenter-gtm")?.remove(); });
+
+it("does not load direct GA4 when the shared Tag Manager bootstrap is present", async () => {
+  vi.stubEnv("VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY", "G-1V3PGBT7DZ");
+  const script = document.createElement("script");
+  script.id = "goldcenter-gtm";
+  document.head.appendChild(script);
+  const root = createRoot(document.createElement("div"));
+  await act(async () => root.render(<SeoAnalytics />));
+  expect(document.getElementById("goldcenter-ga4")).toBeNull();
+  state.pathname = "/about";
+  await act(async () => root.render(<SeoAnalytics />));
+  expect(document.getElementById("goldcenter-ga4")).toBeNull();
+  await act(async () => root.unmount());
+});
 
 it("uses the linked browser measurement ID and excludes account pages from page views", async () => {
   vi.stubEnv("VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY", "G-1V3PGBT7DZ");

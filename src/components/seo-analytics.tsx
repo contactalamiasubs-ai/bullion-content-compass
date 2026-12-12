@@ -7,6 +7,8 @@ export function SeoAnalytics() {
   const { data } = useQuery(seoBundleQuery); const location = useLocation();
   const id = data?.config?.measurement_id || import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"];
   useEffect(() => {
+    // The shared GTM container owns Google tags; do not also initialize direct GA4.
+    if (document.getElementById("goldcenter-gtm")) return;
     if (!id || !/^G-[A-Z0-9]+$/.test(id)) return;
     const w = window as AnalyticsWindow;
     const existing = document.getElementById("goldcenter-ga4");

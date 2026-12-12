@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ShoppingProvider } from "@/components/shopping-provider";
 import { seoBundleQuery, seedPublicQueries } from "@/lib/seo-public.functions";
 import { SeoAnalytics } from "@/components/seo-analytics";
+import { GOOGLE_TAG_MANAGER_ID, googleTagManagerScript } from "@/lib/google-tag";
 
 function NotFoundComponent() {
   return (
@@ -109,6 +110,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
+        <script id="goldcenter-gtm" dangerouslySetInnerHTML={{ __html: googleTagManagerScript }} />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}`,
@@ -117,6 +119,15 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <noscript>
+          <iframe
+            title="Google Tag Manager"
+            src={`https://www.googletagmanager.com/ns.html?id=${GOOGLE_TAG_MANAGER_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         {children}
         <Scripts />
       </body>

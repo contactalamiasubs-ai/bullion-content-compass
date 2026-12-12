@@ -1,1 +1,2 @@
 - Customer /welcome success shows once via customer-project `claim_welcome()` (atomic welcome_shown_at update); photos go to the owner-folder `avatars` bucket and sync through Auth metadata, because the profile trigger copies metadata.
+- Install the Google Tag Manager bootstrap once at the start of the shared root head and its noscript iframe in the body; suppress direct GA4 initialization when GTM is present to prevent duplicate collection, with GA4 destinations managed inside the container.

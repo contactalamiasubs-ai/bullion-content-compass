@@ -1,4 +1,5 @@
 # Gold Center updates
+- [x] Replace the pasted homepage snippet with the user-approved shared GTM container GTM-5CFD63CM, suppress the direct GA4 loader, and restore valid homepage syntax. Three tests, home/about/privacy SSR and browser checks, internal navigation and build passed; container fetch returned 200. Publishing and Hostinger deployment are required for public rollout; Analytics reporting was not verified.
 - [x] Finish the bilingual privacy policy page, footer icon/link, sitemap inclusion, dashboard editability and mobile/desktop verification; preserve existing design and site behavior. Public Arabic/English pages, footer navigation, SSR HTML/canonical/sitemap and 27 SEO tests passed; no browser errors or mobile overflow.
 - [ ] Diagnose Hostinger price refresh, preserve existing pricing calculations, verify saved source prices read back publicly.
 - [ ] Add approved configurable daily GoldAPI request budget with atomic enforcement; include tests and updates in the count.

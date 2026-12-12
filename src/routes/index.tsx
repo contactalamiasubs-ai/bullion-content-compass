@@ -91,17 +91,6 @@ function Index() {
           <PriceChart />
         </div>
       </section>
-      <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=GTM-5CFD63CM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'GTM-5CFD63CM');
-</script>
-
-
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionTitle title={t("products")} />
         <ProductCatalog limit={6} />
