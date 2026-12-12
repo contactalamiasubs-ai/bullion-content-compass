@@ -42,7 +42,7 @@ const dict = {
     ar: "أقل من النصاب (85 جرام عيار 24) — لا زكاة",
     en: "Below nisab (85 g of 24K) — no zakat due",
   },
-  download: { ar: "حمّل الآن", en: "Download now" },
+  download: { ar: "اذهب إلى القائمة الرئيسية", en: "Download now" },
   name: { ar: "الاسم", en: "Name" },
   email: { ar: "البريد الإلكتروني", en: "Email" },
   phone: { ar: "الهاتف", en: "Phone" },
