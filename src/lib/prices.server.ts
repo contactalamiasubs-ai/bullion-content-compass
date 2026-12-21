@@ -19,12 +19,10 @@ export async function readPriceKey(supabase: PriceContext["supabase"]) {
 export async function executePriceRefresh(context: PriceContext) {
     const { supabase, userId } = context;
     await assertPricePermission(context);
-    const { data: settings, error } = await supabase
-      .from("site_settings")
-      .select("price_source_enabled")
-      .eq("id", 1)
-      .single();
-    if (error || !settings?.price_source_enabled)
+    // Site settings and prices live in the Hostinger database.
+    const { sql, exec } = await import("./mysql.server");
+    const [settings] = await sql<{ price_source_enabled: number }>("SELECT price_source_enabled FROM site_settings WHERE id = 1");
+    if (!settings || !Number(settings.price_source_enabled))
       throw new Error("فعّل المصدر واحفظ الإعدادات أولًا");
     const key = await readPriceKey(supabase);
     await reserveMetalRequests(supabase);
@@ -78,29 +76,16 @@ export async function executePriceRefresh(context: PriceContext) {
       // Recheck freshness after inference, not just before it.
       validateQuote(gold, "XAU");
       validateQuote(silver, "XAG");
-      const { data: update, error: insertError } = await supabase
-        .from("price_updates")
-        .insert({
-          gold_usd: gold.price,
-          silver_usd: silver.price,
-          gold_source_url: goldUrl,
-          silver_source_url: silverUrl,
-          gold_source_at: gold.updatedAt,
-          silver_source_at: silver.updatedAt,
-          model: "openai/gpt-6-astra",
-          summary_ar: analysis.summary_ar,
-          summary_en: analysis.summary_en,
-          source_payload: { gold, silver },
-          response_id: response.id,
-          created_by: userId,
-        })
-        .select("id")
-        .single();
-      if (insertError || !update) throw new Error("تعذر حفظ توثيق الأسعار");
-      const { error: applyError } = await supabase.rpc("apply_verified_prices", {
-        _update_id: update.id,
-      });
-      if (applyError) throw new Error("تم حفظ التوثيق ولكن تعذر تطبيق الأسعار");
+      const at = (v: string) => new Date(v).toISOString().replace("T", " ").replace("Z", "");
+      try {
+        await exec(
+          "INSERT INTO price_updates (id, gold_usd, silver_usd, gold_source_url, silver_source_url, gold_source_at, silver_source_at, verified_at, model, summary_ar, summary_en, source_payload, response_id, created_by) VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(3),?,?,?,?,?,?)",
+          [crypto.randomUUID(), gold.price, silver.price, goldUrl, silverUrl, at(gold.updatedAt), at(silver.updatedAt), "openai/gpt-6-astra", analysis.summary_ar, analysis.summary_en, JSON.stringify({ gold, silver }), response.id, userId],
+        );
+      } catch { throw new Error("تعذر حفظ توثيق الأسعار"); }
+      try {
+        await exec("UPDATE site_settings SET gold_usd = ?, silver_usd = ?, updated_at = UTC_TIMESTAMP(3) WHERE id = 1", [gold.price, silver.price]);
+      } catch { throw new Error("تم حفظ التوثيق ولكن تعذر تطبيق الأسعار"); }
       return { success: true };
     } catch (err) {
       if (err instanceof GatewayError)

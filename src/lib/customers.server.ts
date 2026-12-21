@@ -45,7 +45,8 @@ export async function executeCustomerCommand(command: CustomerCommand, context: 
     collectAll((a, b) => customers.from("customer_activity").select("*").order("id").range(a, b)),
   ]);
   if (command.action === "analytics") return summarizeCustomers(profiles as never, shopping as never, activity as never, command.days);
-  const products = await collectAll((a, b) => context.supabase.from("products").select("id,name_ar").order("id").range(a, b));
+  const { sql } = await import("./mysql.server");
+  const products = (await sql(`SELECT id, name_ar FROM products ORDER BY id`)) as { id: string; name_ar: string }[];
   return { profiles, shopping, activity, products, exportedAt: new Date().toISOString() };
 }
 
