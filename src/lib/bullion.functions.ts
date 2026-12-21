@@ -9,9 +9,8 @@ export const importBullionSerials = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const permission = await context.supabase.rpc("has_dashboard_permission", { _user_id: context.userId, _permission: "serials" });
     if (permission.error || !permission.data) throw new Error("لا تملك صلاحية إدارة السيريالات");
-    const { getPool } = await import("./mysql.server");
-    const conn = await (await getPool()).getConnection();
-    try {
+    const { withConnection } = await import("./mysql.server");
+    await withConnection(async (conn) => { try {
       // All rows are saved together or none are (atomic import).
       await conn.beginTransaction();
       for (const r of data)
@@ -23,6 +22,6 @@ export const importBullionSerials = createServerFn({ method: "POST" })
     } catch {
       await conn.rollback();
       throw new Error("تعذر حفظ السيريالات؛ لم يتم استيراد الملف");
-    } finally { conn.release(); }
+    } });
     return { count: data.length };
   });

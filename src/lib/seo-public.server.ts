@@ -10,14 +10,15 @@ export function publicSiteClient() {
 }
 export async function readPublicBundle(): Promise<SiteBundle> {
   const client = publicSiteClient();
-  const siteTables = new Set(["site_settings","products","posts","services","product_groups","product_categories","sections","slides","metal_prices","price_history"]);
+  const siteTables: Record<string, string> = { site_settings: "id", products: "id", posts: "id", services: "id", product_groups: "id", product_categories: "id", sections: "key", slides: "id", metal_prices: "id", price_history: "id" };
+  const siteNames = Object.keys(siteTables);
+  // Site content comes from the Hostinger database over one connection; SEO tables stay on Cloud.
+  const site = import("./mysql.server").then(async ({ sqlBatch, normalize }) => {
+    const found = await sqlBatch(siteNames.map((name) => `SELECT * FROM \`${name}\` ORDER BY \`${siteTables[name]}\``));
+    return new Map(siteNames.map((name, i) => [name, (found[i] ?? []).map((r) => normalize(name as never, r))]));
+  });
   async function rows<T extends keyof Database["public"]["Tables"]>(table: T, order: string) {
-    // Site content comes from the Hostinger database; SEO tables stay on Cloud.
-    if (siteTables.has(table)) {
-      const { sql, normalize } = await import("./mysql.server");
-      const found = await sql(`SELECT * FROM \`${table}\` ORDER BY \`${order}\``);
-      return found.map((r) => normalize(table as never, r)) as unknown as Database["public"]["Tables"][T]["Row"][];
-    }
+    if (table in siteTables) return ((await site).get(table) ?? []) as unknown as Database["public"]["Tables"][T]["Row"][];
     // SEO extras are optional: when Cloud is unreachable the site still renders with its default tags.
     try {
       return await readAllPages<Database["public"]["Tables"][T]["Row"]>(async (offset,limit) => {

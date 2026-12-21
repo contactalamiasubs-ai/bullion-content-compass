@@ -5,34 +5,64 @@ import { SITE_TABLES, type SiteTable } from "./site-schema";
 let pool: mysql.Pool | null = null;
 let poolHost = "";
 
-export async function getPool() {
+// Lovable's hosted runtime forbids reusing a socket across requests, so a shared pool
+// breaks there; Hostinger (Node) keeps the pool.
+const perRequest = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+async function options() {
   const host = process.env["MYSQL_HOST"];
   const user = process.env["MYSQL_USER"];
   const password = process.env["MYSQL_PASSWORD"];
   const database = process.env["MYSQL_DATABASE"];
   if (!host || !user || !password || !database) throw new Error("قاعدة بيانات الموقع غير مهيأة");
-  if (pool && poolHost === host) return pool;
   // Remote access is allowed by IPv4 address, so connect over IPv4 when available.
   const ip = host === "localhost" ? host : ((await dns.resolve4(host).catch(() => [host]))[0] ?? host);
-  pool = mysql.createPool({
-    host: ip, user, password, database, port: Number(process.env["MYSQL_PORT"] ?? 3306),
-    // Use static row parsers: the hosted runtime forbids eval/new Function.
-    disableEval: true,
-    connectionLimit: 5, dateStrings: true, timezone: "Z", decimalNumbers: true, charset: "utf8mb4",
-  });
-  poolHost = host;
+  return {
+    key: host,
+    config: {
+      host: ip, user, password, database, port: Number(process.env["MYSQL_PORT"] ?? 3306),
+      // Use static row parsers: the hosted runtime forbids eval/new Function.
+      disableEval: true,
+      dateStrings: true, timezone: "Z", decimalNumbers: true, charset: "utf8mb4",
+    },
+  };
+}
+
+export async function getPool() {
+  const host = process.env["MYSQL_HOST"];
+  if (pool && host && poolHost === host) return pool;
+  const { key, config } = await options();
+  pool = mysql.createPool({ ...config, connectionLimit: 5 });
+  poolHost = key;
   return pool;
 }
 
+/** Runs work on one connection: pooled on Node, opened and closed inside the request elsewhere. */
+export async function withConnection<T>(work: (conn: mysql.Connection) => Promise<T>): Promise<T> {
+  if (!perRequest) {
+    const conn = await (await getPool()).getConnection();
+    try { return await work(conn); } finally { conn.release(); }
+  }
+  const conn = await mysql.createConnection((await options()).config);
+  try { return await work(conn); } finally { await conn.end().catch(() => conn.destroy()); }
+}
+
 export async function sql<T = Record<string, unknown>>(query: string, params: unknown[] = []) {
-  const p = await getPool();
-  const [rows] = await p.query(query, params);
+  const [rows] = await withConnection((conn) => conn.query(query, params));
   return rows as T[];
 }
 
+/** Several reads over a single connection, in order. */
+export async function sqlBatch(queries: string[]) {
+  return withConnection(async (conn) => {
+    const out: Record<string, unknown>[][] = [];
+    for (const query of queries) out.push((await conn.query(query))[0] as Record<string, unknown>[]);
+    return out;
+  });
+}
+
 export async function exec(query: string, params: unknown[] = []) {
-  const p = await getPool();
-  const [res] = await p.query(query, params);
+  const [res] = await withConnection((conn) => conn.query(query, params));
   return res as mysql.ResultSetHeader;
 }
 

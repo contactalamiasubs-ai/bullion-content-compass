@@ -67,3 +67,4 @@ use the editor.
 - Bar serials use a separate serial permission in navigation and RLS; public lookup returns only one active exact match, and Excel parsing runs in the browser with atomic validated upserts. Backfill existing product members' serial permission when separating access.
 - Hostinger privileged Auth actions relay to the pinned Lovable endpoint with a validated admin bearer; secrets stay hosted and invitation origins are allowlisted.
 - Customer auth shares AuthShell; Google uses customer-project PKCE and /customer-callback, never staff auth, to keep identities separate.
+- Hostinger MySQL access goes through `withConnection`/`sql`/`exec`/`sqlBatch` in `src/lib/mysql.server.ts`: pooled on Node, one opened-and-closed connection per call on the Lovable-hosted runtime, because it forbids sharing sockets across requests.
