@@ -11,3 +11,5 @@
 - Customer dashboard reads relay to the pinned Lovable /api/public/customer-data endpoint when the host lacks the customer-project token; the endpoint re-checks bearer and customers permission.
 - External-host price refresh relays to the pinned Lovable prices endpoint with independently verified price permission, keeping AI credentials hosted; every key test/refresh atomically reserves two shared daily provider requests before fetching, including failed attempts, with Cairo-day resets.
 - Applying a verified price runs in a permission-checked SECURITY DEFINER function (staff hold only column-level reads on the audit table); single-row editors write only changed fields so open forms cannot overwrite source-updated prices.
+
+- Hostinger MySQL access goes through `withConnection`/`sql`/`exec`/`sqlBatch` in `src/lib/mysql.server.ts`: pooled on Node, one opened-and-closed connection per call on the Lovable-hosted runtime, because it forbids sharing sockets across requests.
