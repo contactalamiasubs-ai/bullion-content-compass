@@ -2,8 +2,8 @@ import dns from "node:dns/promises";
 import mysql from "mysql2/promise";
 import { SITE_TABLES, type SiteTable } from "./site-schema";
 
-let pool: mysql.Pool | null = null;
-let poolHost = "";
+// The pool lives on globalThis so dev rebuilds reuse it: Hostinger allows only 500 new connections per hour.
+const shared = globalThis as typeof globalThis & { __siteMysql?: { pool: mysql.Pool; host: string } };
 
 // Lovable's hosted runtime forbids reusing a socket across requests, so a shared pool
 // breaks there; Hostinger (Node) keeps the pool.
@@ -30,11 +30,28 @@ async function options() {
 
 export async function getPool() {
   const host = process.env["MYSQL_HOST"];
-  if (pool && host && poolHost === host) return pool;
+  const kept = shared.__siteMysql;
+  if (kept && host && kept.host === host) return kept.pool;
   const { key, config } = await options();
-  pool = mysql.createPool({ ...config, connectionLimit: 5 });
-  poolHost = key;
+  const pool = mysql.createPool({ ...config, connectionLimit: 5, enableKeepAlive: true });
+  shared.__siteMysql = { pool, host: key };
   return pool;
+}
+
+// Where every call opens a connection, public reads are kept briefly (finished values only, bounded)
+// so visitors do not exhaust the hourly connection allowance.
+const PUBLIC_TTL_MS = 120_000;
+const publicCache = new Map<string, { at: number; value: unknown }>();
+
+/** Public, visitor-independent read; reused for a short time on the per-request runtime only. */
+export async function publicRead<T>(key: string, load: () => Promise<T>): Promise<T> {
+  if (!perRequest) return load();
+  const hit = publicCache.get(key);
+  if (hit && Date.now() - hit.at < PUBLIC_TTL_MS) return hit.value as T;
+  const value = await load();
+  if (publicCache.size >= 60) publicCache.clear();
+  publicCache.set(key, { at: Date.now(), value });
+  return value;
 }
 
 /** Runs work on one connection: pooled on Node, opened and closed inside the request elsewhere. */
@@ -62,6 +79,7 @@ export async function sqlBatch(queries: string[]) {
 }
 
 export async function exec(query: string, params: unknown[] = []) {
+  publicCache.clear();
   const [res] = await withConnection((conn) => conn.query(query, params));
   return res as mysql.ResultSetHeader;
 }

@@ -52,7 +52,10 @@ async function list(input: z.infer<typeof listInput>, staff: boolean) {
 /** Public site reads (hidden products/slides and drafts are filtered out). */
 export const readSiteRows = createServerFn({ method: "GET" })
   .inputValidator((d) => listInput.parse(d))
-  .handler(async ({ data }) => (await list(data, false)) as SiteRow[]);
+  .handler(async ({ data }) => {
+    const { publicRead } = await import("./mysql.server");
+    return publicRead(`rows:${JSON.stringify(data)}`, async () => (await list(data, false)) as SiteRow[]);
+  });
 
 /** Dashboard reads, including hidden rows; requires any dashboard permission for that table. */
 export const readStaffRows = createServerFn({ method: "POST" })
@@ -131,8 +134,8 @@ export const countSiteRows = createServerFn({ method: "POST" })
   });
 
 export const latestVerifiedPrice = createServerFn({ method: "GET" }).handler(async () => {
-  const { sql } = await import("./mysql.server");
-  const rows = await sql(`SELECT id, gold_usd, silver_usd, gold_source_url, silver_source_url, gold_source_at, silver_source_at, verified_at, summary_ar, summary_en FROM price_updates ORDER BY verified_at DESC LIMIT 1`);
+  const { sql, publicRead } = await import("./mysql.server");
+  const rows = await publicRead("latest-price", () => sql(`SELECT id, gold_usd, silver_usd, gold_source_url, silver_source_url, gold_source_at, silver_source_at, verified_at, summary_ar, summary_en FROM price_updates ORDER BY verified_at DESC LIMIT 1`));
   return rows.map((r) => ({ ...r, gold_source_at: String(r["gold_source_at"]).replace(" ", "T") + "Z", silver_source_at: String(r["silver_source_at"]).replace(" ", "T") + "Z", verified_at: String(r["verified_at"]).replace(" ", "T") + "Z" })) as {
     id: string; gold_usd: number; silver_usd: number; gold_source_url: string; silver_source_url: string;
     gold_source_at: string; silver_source_at: string; verified_at: string; summary_ar: string; summary_en: string;

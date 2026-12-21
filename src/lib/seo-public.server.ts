@@ -13,8 +13,8 @@ export async function readPublicBundle(): Promise<SiteBundle> {
   const siteTables: Record<string, string> = { site_settings: "id", products: "id", posts: "id", services: "id", product_groups: "id", product_categories: "id", sections: "key", slides: "id", metal_prices: "id", price_history: "id" };
   const siteNames = Object.keys(siteTables);
   // Site content comes from the Hostinger database over one connection; SEO tables stay on Cloud.
-  const site = import("./mysql.server").then(async ({ sqlBatch, normalize }) => {
-    const found = await sqlBatch(siteNames.map((name) => `SELECT * FROM \`${name}\` ORDER BY \`${siteTables[name]}\``));
+  const site = import("./mysql.server").then(async ({ sqlBatch, normalize, publicRead }) => {
+    const found = await publicRead("bundle", () => sqlBatch(siteNames.map((name) => `SELECT * FROM \`${name}\` ORDER BY \`${siteTables[name]}\``)));
     return new Map(siteNames.map((name, i) => [name, (found[i] ?? []).map((r) => normalize(name as never, r))]));
   });
   async function rows<T extends keyof Database["public"]["Tables"]>(table: T, order: string) {

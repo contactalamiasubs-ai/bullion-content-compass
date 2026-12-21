@@ -7,6 +7,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetModules();
   vi.clearAllMocks();
+  delete (globalThis as { __siteMysql?: unknown }).__siteMysql;
 });
 
 it("reads rows and writes through static parsers when code generation is forbidden", async () => {
@@ -46,5 +47,22 @@ it("opens and closes its own connection per query on the hosted runtime instead 
   expect(mocks.createPool).not.toHaveBeenCalled();
   expect(mocks.createConnection).toHaveBeenCalledTimes(3);
   expect(end).toHaveBeenCalledTimes(3);
+  vi.unstubAllGlobals();
+});
+
+it("reuses a repeated public read on the hosted runtime so visitors do not exhaust the hourly connection allowance", async () => {
+  vi.stubEnv("MYSQL_HOST", "localhost");
+  vi.stubEnv("MYSQL_USER", "runtime-test");
+  vi.stubEnv("MYSQL_PASSWORD", "test-only");
+  vi.stubEnv("MYSQL_DATABASE", "runtime-test");
+  vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
+  mocks.createConnection.mockImplementation(async () => ({ end: vi.fn(async () => {}), destroy: vi.fn(), query: vi.fn(async () => [[{ id: 1 }]]) }));
+  const { sql, exec, publicRead } = await import("@/lib/mysql.server");
+  for (let i = 0; i < 5; i++) await expect(publicRead("products", () => sql("SELECT 1"))).resolves.toEqual([{ id: 1 }]);
+  expect(mocks.createConnection).toHaveBeenCalledTimes(1);
+  // A saved change drops the kept reads so the next visitor sees it.
+  await exec("UPDATE products SET active = 1");
+  await publicRead("products", () => sql("SELECT 1"));
+  expect(mocks.createConnection).toHaveBeenCalledTimes(3);
   vi.unstubAllGlobals();
 });
