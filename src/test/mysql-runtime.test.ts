@@ -76,3 +76,28 @@ it("names the missing database settings without their values and defaults the ho
   await expect(sql("SELECT 1")).rejects.toThrow("ينقص MYSQL_PASSWORD و MYSQL_DATABASE في");
   expect(mocks.createPool).not.toHaveBeenCalled();
 });
+
+it("accepts the database name saved under a common alias or with stray spaces", async () => {
+  vi.stubEnv("MYSQL_HOST", "localhost");
+  vi.stubEnv("MYSQL_USER", "runtime-test");
+  vi.stubEnv("MYSQL_PASSWORD", "test-only");
+  vi.stubEnv("MYSQL_DATABASE", "");
+  vi.stubEnv("db_name ", " alias-db ");
+  mocks.createPool.mockReturnValue({});
+  const { getPool } = await import("@/lib/mysql.server");
+  await getPool();
+  expect(mocks.createPool).toHaveBeenCalledWith(expect.objectContaining({ database: "alias-db" }));
+});
+
+it("names the missing setting and the related names that did arrive", async () => {
+  vi.stubEnv("MYSQL_HOST", "localhost");
+  vi.stubEnv("MYSQL_USER", "runtime-test");
+  vi.stubEnv("MYSQL_PASSWORD", "test-only");
+  vi.stubEnv("MYSQL_DATABASE", "");
+  vi.stubEnv("MYSQL_DATABSE", "typo-db");
+  const { getPool } = await import("@/lib/mysql.server");
+  const failure = getPool();
+  await expect(failure).rejects.toThrow(/ينقص MYSQL_DATABASE/);
+  await expect(failure).rejects.toThrow(/\[MYSQL_DATABSE\]/);
+  await expect(failure).rejects.not.toThrow(/typo-db|test-only/);
+});

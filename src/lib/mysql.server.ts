@@ -10,18 +10,32 @@ const shared = globalThis as typeof globalThis & { __siteMysql?: { pool: mysql.P
 const perRequest = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
 // On Hostinger the database sits beside the site, so the host may be left unset there.
-const siteHost = () => process.env["MYSQL_HOST"] || (perRequest ? undefined : "localhost");
+const siteHost = () => setting(["MYSQL_HOST", "DB_HOST"]) || (perRequest ? undefined : "localhost");
+
+// Host panels often save a name with stray spaces, another case or a common alias.
+function setting(names: string[]) {
+  for (const name of names) {
+    const exact = process.env[name]?.trim();
+    if (exact) return exact;
+  }
+  for (const [key, value] of Object.entries(process.env)) {
+    if (names.includes(key.trim().toUpperCase()) && value?.trim()) return value.trim();
+  }
+  return undefined;
+}
 
 async function options() {
   const host = siteHost();
-  const user = process.env["MYSQL_USER"];
-  const password = process.env["MYSQL_PASSWORD"];
-  const database = process.env["MYSQL_DATABASE"];
+  const user = setting(["MYSQL_USER", "MYSQL_USERNAME", "DB_USER", "DB_USERNAME"]);
+  const password = setting(["MYSQL_PASSWORD", "MYSQL_PASS", "DB_PASSWORD", "DB_PASS"]);
+  const database = setting(["MYSQL_DATABASE", "MYSQL_DB", "MYSQL_NAME", "MYSQL_DATABASE_NAME", "DB_DATABASE", "DB_NAME", "DATABASE_NAME"]);
   // Name the missing settings (never their values) so the host's log shows what to add.
   const missing = Object.entries({ MYSQL_HOST: host, MYSQL_USER: user, MYSQL_PASSWORD: password, MYSQL_DATABASE: database })
     .filter(([, value]) => !value).map(([name]) => name);
   if (!host || !user || !password || !database) {
-    throw new Error(`قاعدة بيانات الموقع غير مهيأة: ينقص ${missing.join(" و ")} في متغيرات البيئة على الاستضافة`);
+    // List the related names that did arrive (names only) so a misspelt one is visible.
+    const seen = Object.keys(process.env).filter((key) => /^\s*(MYSQL|DB_|DATABASE)/i.test(key)).map((key) => `[${key}]`);
+    throw new Error(`قاعدة بيانات الموقع غير مهيأة: ينقص ${missing.join(" و ")} في متغيرات البيئة على الاستضافة. الأسماء الموجودة: ${seen.join(" ") || "لا شيء"}`);
   }
   // Remote access is allowed by IPv4 address, so connect over IPv4 when available.
   const ip = host === "localhost" ? host : ((await dns.resolve4(host).catch(() => [host]))[0] ?? host);
