@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => mocks }));
+// Site content comes from the site database; replaced here so tests never open live connections.
+vi.mock("@/lib/mysql.server", () => ({
+  publicRead: (_key: string, load: () => Promise<unknown>) => load(),
+  normalize: (_table: string, row: unknown) => row,
+  sqlBatch: async (queries: string[]) => queries.map((q) => (q.includes("`site_settings`") ? [{ id: 1 }] : [])),
+}));
 import { readPublicBundle } from "@/lib/seo-public.server";
 
 describe("Public SEO access boundary", () => {
@@ -10,9 +16,9 @@ describe("Public SEO access boundary", () => {
     vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
     mocks.from.mockReset();
     mocks.rpc.mockReset();
-    mocks.from.mockImplementation((table: string) => ({
+    mocks.from.mockImplementation(() => ({
       select: () => ({ order: () => ({ range: async () => ({
-        data: table === "site_settings" ? [{ id: 1 }] : [], error: null,
+        data: [], error: null,
       }) }) }),
     }));
   });
@@ -34,8 +40,10 @@ describe("Public SEO access boundary", () => {
     expect(bundle.config).toBeNull();
   });
 
-  it("fails safely if the public tag read fails", async () => {
+  it("still renders with default tags, leaking nothing, if the public tag read fails", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "internal database detail" } });
-    await expect(readPublicBundle()).rejects.toThrow("Site verification settings unavailable");
+    const bundle = await readPublicBundle();
+    expect(bundle.config).toBeNull();
+    expect(JSON.stringify(bundle)).not.toContain("internal database detail");
   });
 });

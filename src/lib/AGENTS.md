@@ -14,3 +14,4 @@
 
 - Hostinger MySQL access goes through `withConnection`/`sql`/`exec`/`sqlBatch` in `src/lib/mysql.server.ts`: pooled on Node, one opened-and-closed connection per call on the Lovable-hosted runtime, because it forbids sharing sockets across requests.
 - Hostinger allows 500 new MySQL connections per hour: the Node pool is kept on `globalThis`, and visitor-independent reads go through `publicRead`, which briefly reuses finished results on the per-request runtime and is cleared by every write.
+- Tests replace `@/lib/mysql.server` (or `mysql2/promise`); a test never opens a live site-database connection, which would spend the hourly allowance or write real prices.

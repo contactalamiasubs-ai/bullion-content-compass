@@ -90,3 +90,5 @@
 - [x] Point the homepage gold-verification card to the bar serial check page and make its label dashboard-editable (serial_check_card); Arabic/English click-through to /check-bar, mobile layout and build verified.
 
 - [x] Add a required customer-number field to the «افحص سبيكتك» form: bilingual label, saved with every check request, shown in the dashboard checks list and the Excel export; empty submissions are rejected. 135 tests passed; real submit, stored value readback and dashboard inspection verified with a temporary record removed.
+
+- [ ] بعد انتهاء مهلة الساعة لحد اتصالات قاعدة هوستنجر (500 اتصال/ساعة): التأكد من فتح المعاينة والصور، ثم النشر. ينتظر: انتهاء المهلة.

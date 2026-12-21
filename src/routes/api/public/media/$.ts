@@ -13,7 +13,10 @@ export const Route = createFileRoute("/api/public/media/$")({
       const path = params._splat ?? "";
       if (!publicMediaPath(path)) return new Response("Not found", { status: 404 });
       const width = requestedImageWidth(new URL(request.url).searchParams.get("w"));
-      const { sql } = await import("@/lib/mysql.server");
+      const { withConnection } = await import("@/lib/mysql.server");
+      // One database connection serves the whole image request: Hostinger caps new connections per hour.
+      return withConnection(async (conn) => {
+      const sql = async <T = Record<string, unknown>>(query: string, values: unknown[] = []) => (await conn.query(query, values))[0] as T[];
       return mediaResponse(path, {
         isPublished: async (url) => {
           const ref = await sql(`SELECT 1 FROM products WHERE active = 1 AND image_url = ?
@@ -39,6 +42,7 @@ export const Route = createFileRoute("/api/public/media/$")({
           return cachedMediaBytes(new Response(new Uint8Array(file.data), { headers: { "Content-Type": file.mime, "Content-Length": String(file.data.length) } }));
         },
       }, width);
+      });
     },
   } },
 });
