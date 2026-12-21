@@ -24,11 +24,32 @@ function setting(names: string[]) {
   return undefined;
 }
 
+const SYSTEM_DATABASES = ["information_schema", "performance_schema", "mysql", "sys"];
+let discovered: Promise<string | undefined> | undefined;
+
+// Asked once per process, so it costs a single connection of the hourly allowance.
+function onlyDatabase(host: string, user: string, password: string) {
+  discovered ??= (async () => {
+    const connection = await mysql.createConnection({ host, user, password, port: Number(process.env["MYSQL_PORT"] ?? 3306), disableEval: true });
+    try {
+      const [rows] = await connection.query("SHOW DATABASES");
+      const names = (rows as Record<string, string>[]).map((row) => Object.values(row)[0])
+        .filter((name): name is string => !!name && !SYSTEM_DATABASES.includes(name));
+      return names.length === 1 ? names[0] : undefined;
+    } finally {
+      await connection.end().catch(() => undefined);
+    }
+  })().catch((error) => { discovered = undefined; throw error; });
+  return discovered;
+}
+
 async function options() {
   const host = siteHost();
   const user = setting(["MYSQL_USER", "MYSQL_USERNAME", "DB_USER", "DB_USERNAME"]);
   const password = setting(["MYSQL_PASSWORD", "MYSQL_PASS", "DB_PASSWORD", "DB_PASS"]);
-  const database = setting(["MYSQL_DATABASE", "MYSQL_DB", "MYSQL_NAME", "MYSQL_DATABASE_NAME", "DB_DATABASE", "DB_NAME", "DATABASE_NAME"]);
+  let database = setting(["MYSQL_DATABASE", "MYSQL_DB", "MYSQL_NAME", "MYSQL_DATABASE_NAME", "DB_DATABASE", "DB_NAME", "DATABASE_NAME"]);
+  // A host that saved the account but not the database name: use the account's only database.
+  if (!database && host && user && password) database = await onlyDatabase(host, user, password);
   // Name the missing settings (never their values) so the host's log shows what to add.
   const missing = Object.entries({ MYSQL_HOST: host, MYSQL_USER: user, MYSQL_PASSWORD: password, MYSQL_DATABASE: database })
     .filter(([, value]) => !value).map(([name]) => name);

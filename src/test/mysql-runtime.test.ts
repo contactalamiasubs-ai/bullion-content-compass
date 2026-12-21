@@ -95,9 +95,25 @@ it("names the missing setting and the related names that did arrive", async () =
   vi.stubEnv("MYSQL_PASSWORD", "test-only");
   vi.stubEnv("MYSQL_DATABASE", "");
   vi.stubEnv("MYSQL_DATABSE", "typo-db");
+  mocks.createConnection.mockResolvedValue({ query: async () => [[{ Database: "one" }, { Database: "two" }]], end: async () => undefined });
   const { getPool } = await import("@/lib/mysql.server");
   const failure = getPool();
   await expect(failure).rejects.toThrow(/ينقص MYSQL_DATABASE/);
   await expect(failure).rejects.toThrow(/\[MYSQL_DATABSE\]/);
   await expect(failure).rejects.not.toThrow(/typo-db|test-only/);
+});
+
+it("uses the account's only database when the host saved no database name", async () => {
+  vi.stubEnv("MYSQL_HOST", "localhost");
+  vi.stubEnv("MYSQL_USER", "runtime-test");
+  vi.stubEnv("MYSQL_PASSWORD", "test-only");
+  vi.stubEnv("MYSQL_DATABASE", "");
+  const end = vi.fn(async () => undefined);
+  mocks.createConnection.mockResolvedValue({ query: async () => [[{ Database: "information_schema" }, { Database: "site-db" }]], end });
+  mocks.createPool.mockReturnValue({});
+  const { getPool } = await import("@/lib/mysql.server");
+  await getPool();
+  expect(mocks.createPool).toHaveBeenCalledWith(expect.objectContaining({ database: "site-db" }));
+  expect(mocks.createConnection).toHaveBeenCalledTimes(1);
+  expect(end).toHaveBeenCalledTimes(1);
 });
