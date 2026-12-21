@@ -16,6 +16,8 @@ export async function getPool() {
   const ip = host === "localhost" ? host : ((await dns.resolve4(host).catch(() => [host]))[0] ?? host);
   pool = mysql.createPool({
     host: ip, user, password, database, port: Number(process.env["MYSQL_PORT"] ?? 3306),
+    // Use static row parsers: the hosted runtime forbids eval/new Function.
+    disableEval: true,
     connectionLimit: 5, dateStrings: true, timezone: "Z", decimalNumbers: true, charset: "utf8mb4",
   });
   poolHost = host;
