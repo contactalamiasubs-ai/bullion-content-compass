@@ -117,3 +117,15 @@ it("uses the account's only database when the host saved no database name", asyn
   expect(mocks.createConnection).toHaveBeenCalledTimes(1);
   expect(end).toHaveBeenCalledTimes(1);
 });
+
+it("serves the last good public read when the database refuses a connection, and fails when there is none", async () => {
+  const { publicRead } = await import("@/lib/mysql.server");
+  const refused = async () => { throw new Error("max_connections_per_hour"); };
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  await expect(publicRead("home", refused)).rejects.toThrow("max_connections_per_hour");
+  await expect(publicRead("home", async () => [{ id: 1 }])).resolves.toEqual([{ id: 1 }]);
+  await expect(publicRead("home", refused)).resolves.toEqual([{ id: 1 }]);
+  // Fresh data replaces the kept copy as soon as the database answers again.
+  await expect(publicRead("home", async () => [{ id: 2 }])).resolves.toEqual([{ id: 2 }]);
+  await expect(publicRead("other", refused)).rejects.toThrow("max_connections_per_hour");
+});

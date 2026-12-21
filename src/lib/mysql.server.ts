@@ -81,20 +81,29 @@ export async function getPool() {
   return pool;
 }
 
-// Where every call opens a connection, public reads are kept briefly (finished values only, bounded)
-// so visitors do not exhaust the hourly connection allowance.
+// Public reads keep their last finished value (bounded). Where every call opens a connection it is
+// reused briefly so visitors do not exhaust the hourly allowance; everywhere it is served again when
+// the database refuses or drops the connection, so an outage does not blank the public pages.
 const PUBLIC_TTL_MS = 120_000;
-const publicCache = new Map<string, { at: number; value: unknown }>();
+const STALE_LIMIT_MS = 24 * 60 * 60 * 1000;
+const publicCache = new Map<string, { at: number; saved: number; value: unknown }>();
 
-/** Public, visitor-independent read; reused for a short time on the per-request runtime only. */
+/** Public, visitor-independent read: never use it for per-visitor or dashboard data. */
 export async function publicRead<T>(key: string, load: () => Promise<T>): Promise<T> {
-  if (!perRequest) return load();
   const hit = publicCache.get(key);
-  if (hit && Date.now() - hit.at < PUBLIC_TTL_MS) return hit.value as T;
-  const value = await load();
-  if (publicCache.size >= 60) publicCache.clear();
-  publicCache.set(key, { at: Date.now(), value });
-  return value;
+  if (perRequest && hit && Date.now() - hit.at < PUBLIC_TTL_MS) return hit.value as T;
+  try {
+    const value = await load();
+    if (publicCache.size >= 60 && !hit) publicCache.clear();
+    publicCache.set(key, { at: Date.now(), saved: Date.now(), value });
+    return value;
+  } catch (error) {
+    if (hit && Date.now() - hit.saved < STALE_LIMIT_MS) {
+      console.error("قاعدة بيانات الموقع لا تستجيب؛ تُعرض آخر نسخة محفوظة:", error instanceof Error ? error.message : error);
+      return hit.value as T;
+    }
+    throw error;
+  }
 }
 
 /** Runs work on one connection: pooled on Node, opened and closed inside the request elsewhere. */
@@ -122,7 +131,8 @@ export async function sqlBatch(queries: string[]) {
 }
 
 export async function exec(query: string, params: unknown[] = []) {
-  publicCache.clear();
+  // Force the next public read to be fresh, but keep the values as an outage fallback.
+  for (const entry of publicCache.values()) entry.at = 0;
   const [res] = await withConnection((conn) => conn.query(query, params));
   return res as mysql.ResultSetHeader;
 }
