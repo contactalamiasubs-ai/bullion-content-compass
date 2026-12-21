@@ -9,12 +9,20 @@ const shared = globalThis as typeof globalThis & { __siteMysql?: { pool: mysql.P
 // breaks there; Hostinger (Node) keeps the pool.
 const perRequest = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
+// On Hostinger the database sits beside the site, so the host may be left unset there.
+const siteHost = () => process.env["MYSQL_HOST"] || (perRequest ? undefined : "localhost");
+
 async function options() {
-  const host = process.env["MYSQL_HOST"];
+  const host = siteHost();
   const user = process.env["MYSQL_USER"];
   const password = process.env["MYSQL_PASSWORD"];
   const database = process.env["MYSQL_DATABASE"];
-  if (!host || !user || !password || !database) throw new Error("قاعدة بيانات الموقع غير مهيأة");
+  // Name the missing settings (never their values) so the host's log shows what to add.
+  const missing = Object.entries({ MYSQL_HOST: host, MYSQL_USER: user, MYSQL_PASSWORD: password, MYSQL_DATABASE: database })
+    .filter(([, value]) => !value).map(([name]) => name);
+  if (!host || !user || !password || !database) {
+    throw new Error(`قاعدة بيانات الموقع غير مهيأة: ينقص ${missing.join(" و ")} في متغيرات البيئة على الاستضافة`);
+  }
   // Remote access is allowed by IPv4 address, so connect over IPv4 when available.
   const ip = host === "localhost" ? host : ((await dns.resolve4(host).catch(() => [host]))[0] ?? host);
   return {
@@ -29,7 +37,7 @@ async function options() {
 }
 
 export async function getPool() {
-  const host = process.env["MYSQL_HOST"];
+  const host = siteHost();
   const kept = shared.__siteMysql;
   if (kept && host && kept.host === host) return kept.pool;
   const { key, config } = await options();

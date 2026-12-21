@@ -66,3 +66,13 @@ it("reuses a repeated public read on the hosted runtime so visitors do not exhau
   expect(mocks.createConnection).toHaveBeenCalledTimes(3);
   vi.unstubAllGlobals();
 });
+
+it("names the missing database settings without their values and defaults the host on Node", async () => {
+  vi.stubEnv("MYSQL_HOST", "");
+  vi.stubEnv("MYSQL_USER", "runtime-test");
+  vi.stubEnv("MYSQL_PASSWORD", "");
+  vi.stubEnv("MYSQL_DATABASE", "");
+  const { sql } = await import("@/lib/mysql.server");
+  await expect(sql("SELECT 1")).rejects.toThrow("ينقص MYSQL_PASSWORD و MYSQL_DATABASE في");
+  expect(mocks.createPool).not.toHaveBeenCalled();
+});
